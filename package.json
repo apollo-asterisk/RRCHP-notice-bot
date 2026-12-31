@@ -12,7 +12,6 @@
     "test": "node --test"
   },
   "dependencies": {
-    "diff": "^10.0.1",
-    "node-html-parser": "^9.1.0"
+    "fast-xml-parser": "^5.12.2"
   }
 }
