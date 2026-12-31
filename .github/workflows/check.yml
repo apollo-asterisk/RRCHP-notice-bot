@@ -1,0 +1,36 @@
+name: 公式サイトの更新を確認
+
+on:
+  schedule:
+    - cron: '7,37 * * * *' # 30分おき。混みやすい0分と30分は避けている
+  workflow_dispatch: # Actionsの画面から手動でも動かせる
+
+permissions:
+  contents: write
+
+concurrency:
+  group: check
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+      - run: node src/index.js
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      - name: 記録を保存
+        run: |
+          git add data
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m '確認結果を記録'
+          git pull --rebase
+          git push
