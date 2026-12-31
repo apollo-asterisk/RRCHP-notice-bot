@@ -8,8 +8,7 @@
     "node": ">=22.12"
   },
   "scripts": {
-    "start": "node src/index.js",
-    "test": "node --test"
+    "start": "node src/local.js"
   },
   "dependencies": {
     "fast-xml-parser": "^5.12.2"

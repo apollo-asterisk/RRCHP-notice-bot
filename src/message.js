@@ -1,19 +1,46 @@
-// Discordに送るメッセージを組み立てる
-const PER_MESSAGE = 5; // 1メッセージ合計6000字の制限に収める
+// Discordに送るカードを組み立てる
+const SITE = 'https://www.rescue-robot-contest.org/';
+const COLOR = 0xd9480f; // 左の線の色
+const NAME = '[非公式]レスコンHP更新お知らせbot';
+const FOOTER = 'Developed by apollo-asterisk';
+const PER_CARD = 10;
 
 const cut = (s, n) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
 
-const toEmbed = (n) => ({
-    color: 0xd9480f,
-    author: { name: '公式サイトに新しいお知らせが出ました' },
-    title: cut(n.title, 250),
-    url: n.url,
-    description: `${cut(n.summary || n.text, 500)}\n<t:${Math.floor(Date.parse(n.date) / 1000)}:f>`.trim(),
-    footer: { text: `レスコン公式サイト更新お知らせbot（非公式）${n.summary ? ' / 要約: Claude' : ''}` },
-});
+/** 概要の1件分 */
+const outline = (n) => `・${cut((n.text || n.title).replace(/\s+/g, ' '), 200)}`;
+
+function codeBlock(news) {
+    let body = '';
+    let used = 0;
+    for (const n of news) {
+        const lines = `${outline(n).replaceAll('```', "'''")}\n`;
+        if (body.length + lines.length > 950) break; // 1項目は1024字まで
+        body += lines;
+        used++;
+    }
+    const rest = news.length - used;
+    return `\`\`\`\n${body}${rest ? `ほか${rest}件\n` : ''}\`\`\``;
+}
+
+function toCard(news) {
+    const links = news.map((n) => `[${cut(n.title, 100).replace(/[[\]]/g, ' ')}](${n.url})`);
+    const where = news.length === 1
+        ? `詳しくは[こちら](${news[0].url})から確認できます。`
+        : links.map((l) => `・${l}`).join('\n');
+    return {
+        color: COLOR,
+        author: { name: NAME, url: SITE },
+        title: 'HP更新確認',
+        description: `[公式HP](${SITE})が更新されています。\n\n${where}`,
+        fields: [{ name: '更新概要', value: codeBlock(news) }],
+        footer: { text: FOOTER },
+        timestamp: news.at(-1).date, // いちばん新しいお知らせの公開日時
+    };
+}
 
 export function buildMessages(news) {
     const messages = [];
-    for (let i = 0; i < news.length; i += PER_MESSAGE) messages.push({ embeds: news.slice(i, i + PER_MESSAGE).map(toEmbed) });
+    for (let i = 0; i < news.length; i += PER_CARD) messages.push({ embeds: [toCard(news.slice(i, i + PER_CARD))] });
     return messages;
 }
