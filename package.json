@@ -1,0 +1,18 @@
+{
+  "name": "rrchp-notice-bot",
+  "version": "1.0.0",
+  "description": "レスキューロボットコンテスト公式サイトが更新されるとDiscordにお知らせするbot（非公式）",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "diff": "^10.0.1",
+    "node-html-parser": "^9.1.0"
+  }
+}
